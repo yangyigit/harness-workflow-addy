@@ -1,0 +1,18 @@
+# harness-workflow-addy 依赖的官方技能。格式：<仓库> <技能名...>
+# 由 scripts/install.sh 读取。增删技能时同步更新此清单与 assets/templates/AGENTS.md 的工作流入口。
+
+# Addy Osmani Agent Skills：官方总路由（using-agent-skills）+ 6 阶段全生命周期（共 26 个技能）
+# Meta: using-agent-skills
+# Define: interview-me idea-refine spec-driven-development constraint-driven-development
+# Plan: planning-and-task-breakdown
+# Build: incremental-implementation test-driven-development context-engineering source-driven-development doubt-driven-development frontend-ui-engineering api-and-interface-design
+# Verify: browser-testing-with-devtools debugging-and-error-recovery
+# Review: code-review-and-quality code-simplification security-and-hardening performance-optimization accessibility-engineering
+# Ship: git-workflow-and-versioning ci-cd-and-automation deprecation-and-migration documentation-and-adrs observability-and-instrumentation shipping-and-launch
+addyosmani/agent-skills using-agent-skills interview-me idea-refine spec-driven-development constraint-driven-development planning-and-task-breakdown incremental-implementation test-driven-development context-engineering source-driven-development doubt-driven-development frontend-ui-engineering api-and-interface-design browser-testing-with-devtools debugging-and-error-recovery code-review-and-quality code-simplification security-and-hardening performance-optimization accessibility-engineering git-workflow-and-versioning ci-cd-and-automation deprecation-and-migration documentation-and-adrs observability-and-instrumentation shipping-and-launch
+
+# pstack：仅保留 Addy 未覆盖的代码理解、影响面与去文档 AI 腔补位技能（已移除与 Addy 冲突的 interrogate）
+backnotprop/pstack how why blast-radius unslop
+
+# Matt Pocock：仅保留 Addy 未覆盖的深模块设计语汇与全仓架构巡检补位技能（选定重构候选后切回 Addy 链路）
+mattpocock/skills codebase-design improve-codebase-architecture
