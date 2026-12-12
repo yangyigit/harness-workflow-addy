@@ -17,7 +17,7 @@
 
 需要 Node.js（用来跑 `npx skills`）、bash 和网络。
 
-**硬性规定：所有 skills 必须项目级安装到目标仓库（`.agents/skills/`），禁止全局安装。** 请先 `cd` 到目标项目根目录再运行脚本：
+**硬性规定：所有 skills 必须项目级安装到当前工作路径（`.agents/skills/`），禁止全局安装。** 请先 `cd` 到你希望作为产物根的工作路径再运行脚本；多仓工作区用工作区根目录，不要进子仓库：
 
 ```bash
 cd /path/to/your-project
@@ -25,7 +25,7 @@ cd /path/to/your-project
 /path/to/harness-workflow-addy/scripts/install.sh
 ```
 
-脚本会先从本地目录把本 skill 和 10 个开发周期短名快捷别名 skill（`spec`、`plan`、`build`、`test`、`constraints`、`review`、`webperf`、`a11y`、`code-simplify`、`ship`）装到当前项目的 `.agents/skills/`（如不需要别名可加 `--no-aliases`），再按 `dependencies.txt` 补装缺失的官方技能，并生成该项目的 `skills-lock.json`。判断「已安装」时只看该项目内的目录，不看全局；已经装过的会跳过，不会覆盖你自己链接的同名技能。`.agents/` 和 `skills-lock.json` 要不要进 git，由项目自己的 `.gitignore` 决定。
+脚本会先从本地目录把本 skill 和 10 个开发周期短名快捷别名 skill（`spec`、`plan`、`build`、`test`、`constraints`、`review`、`webperf`、`a11y`、`code-simplify`、`ship`）装到当前工作路径的 `.agents/skills/`（如不需要别名可加 `--no-aliases`），再按 `dependencies.txt` 补装缺失的官方技能，并生成该工作路径下的 `skills-lock.json`。判断「已安装」时只看该工作路径内的目录，不看全局；内容没变的会跳过，别名模板更新后会自动重装，符号链接的同名技能不覆盖。`.agents/` 和 `skills-lock.json` 要不要进 git，由项目自己的 `.gitignore` 决定。
 
 默认装到 Codex 和 Antigravity。要换别的工具，用 `SKILL_AGENTS` 指定，名字以 `npx skills` 支持的为准：
 
@@ -34,9 +34,18 @@ cd /path/to/your-project
 SKILL_AGENTS="codex antigravity claude-code" /path/to/harness-workflow-addy/scripts/install.sh
 ```
 
+## 产物根（当前工作路径）
+
+技能生成的所有文件都以**调用时的工作路径**（`$PWD`）为根，不跟随嵌套 git 仓库：
+
+- `AGENTS.md`、`CONSTRAINTS.md`、`docs/agents/`、`docs/adr/`、`tasks/`、`spec/`、`SPEC*.md`、`.scratch/design/` 都放在工作路径下
+- 工作路径是多仓聚合目录时，只生成一套文档；不会在每个子仓库里各生成 `AGENTS.md` 或 `docs/agents/`
+- 子仓库只放代码改动；需要进入子仓库读代码或跑命令时，做完回到工作路径继续写文档
+- 只有用户明确要求写进某个子仓库时，产物才会写进去
+
 ## 更新
 
-在目标项目根目录运行：
+在工作路径运行：
 
 ```bash
 cd /path/to/your-project
@@ -45,10 +54,10 @@ cd /path/to/your-project
 
 `--update` 会依次执行：
 
-1. 重装本 skill 到当前项目（本地目录安装的 skill 不在 `npx skills update` 范围内，修改本 skill 后也需执行）
-2. 补装清单里当前项目缺失的官方技能
+1. 重装本 skill 到当前工作路径（本地目录安装的 skill 不在 `npx skills update` 范围内，修改本 skill 后也需执行）
+2. 补装清单里当前工作路径缺失的官方技能
 3. 对清单里的技能运行 `npx skills update -p -y`，与上游比对，有变化才更新
-4. 检查清单里的全部技能是否已在项目目录内就位；缺失时列出名字并以退出码 1 结束
+4. 检查清单里的全部技能是否已在工作路径内就位；缺失时列出名字并以退出码 1 结束
 
 ## 依赖的官方技能
 
@@ -70,7 +79,7 @@ cd /path/to/your-project
 
 ## 10 个周期快捷别名（为 Codex 等非 Claude 工具补齐）
 
-Addy 原仓库的 10 个 `/` 斜杠命令属于 Claude Code 插件专属（`.claude/commands/`），`npx skills add` 不会安装，且 Codex 官方已废弃旧版 `.codex/prompts/`、统一改为 `.agents/skills/`。本 skill 在 `assets/aliases/skills/` 提供了 10 个极薄的项目级转发别名模板（文件名为 `ALIAS.md`，由 `scripts/install.sh` 在临时目录还原成 `SKILL.md` 后安装，避免被技能加载器当成嵌套技能重复注册），只负责指向项目内对应的官方 `SKILL.md`（不抄写官方内容）：
+Addy 原仓库的 10 个 `/` 斜杠命令属于 Claude Code 插件专属（`.claude/commands/`），`npx skills add` 不会安装，且 Codex 官方已废弃旧版 `.codex/prompts/`、统一改为 `.agents/skills/`。本 skill 在 `assets/aliases/skills/` 提供了 10 个极薄的项目级转发别名模板（文件名为 `ALIAS.md`，由 `scripts/install.sh` 在临时目录还原成 `SKILL.md` 后安装，避免被技能加载器当成嵌套技能重复注册），只负责指向同一工作路径内对应的官方 `SKILL.md`（不抄写官方内容）：
 
 | 快捷别名 | Codex 触发 | 转发的目标官方技能（主 + 联动） | 阶段 / 作用 |
 |---|---|---|---|
@@ -96,7 +105,9 @@ Addy 原仓库的 10 个 `/` 斜杠命令属于 Claude Code 插件专属（`.cla
 - **开工 / 收工**：说「继续」时先读 `docs/agents/progress.md` 并跑基线；说「收工」时更新进度、基线、待办和一行交接。
 - **精简拆分**：当 `AGENTS.md` 超过 200 行或硬约束超过 15 条时，说「拆分 AGENTS.md」运行 `split`。
 
-## 生成到项目里的文件
+## 生成到工作路径里的文件
+
+下表路径都相对调用技能时的工作路径。
 
 | 文件 | 谁写 |
 |---|---|
@@ -126,4 +137,4 @@ harness-workflow-addy/
 
 - 增删外部技能时，同步修改 `dependencies.txt` 和 `assets/templates/AGENTS.md` 的「工作流入口」
 - 不要把官方技能的内容抄进来，保持薄外壳
-- 改完后在目标项目根目录重新运行 `/path/to/harness-workflow-addy/scripts/install.sh`，让项目内已安装的副本生效
+- 改完后在工作路径重新运行 `/path/to/harness-workflow-addy/scripts/install.sh`，让工作路径内已安装的副本生效

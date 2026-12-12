@@ -1,6 +1,7 @@
 # AGENTS.md
 
 <!-- 入口文件：只放每次任务都要用的内容。≤200 行，目标 120 行内。细节写进 docs/agents/，可量化质量门禁见 CONSTRAINTS.md。 -->
+<!-- 产物根：本文件所在的工作路径。AGENTS.md、CONSTRAINTS.md、docs/agents/、docs/adr/、tasks/、spec/ 都留在这里，不下沉到子仓库。 -->
 
 ## 项目概览
 <项目名>：<一句话，说清做什么、给谁用>。
@@ -47,7 +48,7 @@
 | `docs/agents/design-artifacts.md` | OpenDesign 设计稿的位置、命名、生命周期 | 我要求设计探索时 |
 
 ## 工作流入口
-运行时路由完全由 Addy 官方 `using-agent-skills` 负责，所有依赖列在 `harness-workflow-addy` 的 `dependencies.txt`。**硬性规定：所有 skills 必须项目级安装在本仓库（`.agents/skills/`），禁止全局安装**；项目内缺失时在仓库根目录运行 `harness-workflow-addy` 的 `scripts/install.sh`，不凭记忆模仿。
+运行时路由完全由 Addy 官方 `using-agent-skills` 负责，所有依赖列在 `harness-workflow-addy` 的 `dependencies.txt`。**硬性规定：所有 skills 必须项目级安装在本工作路径（`.agents/skills/`），禁止全局安装**；工作路径内缺失时在根目录运行 `harness-workflow-addy` 的 `scripts/install.sh`，不凭记忆模仿。
 
 触发方式：**Codex** 可直接用项目级安装的 10 个短名快捷 skill（`$spec`、`$plan`、`$build`、`$test`、`$constraints`、`$review`、`$webperf`、`$a11y`、`$code-simplify`、`$ship`）或 `$<完整技能名>`；**Antigravity** 由 `using-agent-skills` 自动路由，或直接点名短名/完整技能名（注意 `/plan` 为 Antigravity 内置命令，拆任务请点名 `plan` 或 `planning-and-task-breakdown`）；**Claude Code** 若需原生 `/` 补全菜单需另装其插件。
 

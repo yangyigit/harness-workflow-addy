@@ -3,6 +3,16 @@
 依据：入口文件是路由器，不是百科。`AGENTS.md` 控制在 50-200 行，只放每次任务都要用的内容。专题文档每篇 50-150 行，按需读取。全局硬约束不超过 15 条，重要的放在顶部和底部，别埋在中间。
 来源：https://walkinglabs.github.io/learn-harness-engineering/zh/lectures/lecture-04-why-one-giant-instruction-file-fails/
 
+## 0. 产物根：当前工作路径
+
+本流程生成的所有文件都以**调用时的工作路径**（`$PWD`）为根：
+
+- `AGENTS.md`、`CONSTRAINTS.md`、`docs/agents/`、`docs/adr/`、`tasks/`、`spec/`、`SPEC*.md`、`.scratch/design/`、`scripts/od-prototype.sh` 全部放在工作路径下
+- 工作路径本身不是 git 仓库、下面是多个独立仓库时，仍以工作路径为根；不要逐个进入子仓库生成 `AGENTS.md` 或 `docs/agents/`
+- 子仓库只放代码改动。进入子仓库读代码或跑命令后回到工作路径继续写文档
+- 只有用户明确要求写进某个子仓库时，才把产物写进去；已有同名产物不回写、不覆盖，先问用户
+- 后续检查行数、跑验证、更新 `docs/agents/progress.md`，都相对工作路径执行
+
 ## 1. 判断新老项目
 
 满足任意一条就算**老项目**：
@@ -23,7 +33,7 @@
 按下面的顺序收集事实，每条都记下来源路径。用 `rg --files`、`git log --oneline | head`、直接读配置文件就够了，不写扫描脚本。
 
 1. 清单文件：`package.json`、`pnpm-workspace.yaml`、`pyproject.toml`、`go.mod`、`pom.xml`、`Cargo.toml` 等。从中拿到语言、框架和版本、关键依赖、脚本命令
-2. 目录结构：看顶层两层目录，得出模块划分；monorepo 要列出每个包
+2. 目录结构：看顶层两层目录，得出模块划分；monorepo / 多仓聚合工作区要列出每个包或子仓库
 3. 入口：`main.*`、`index.*`、`App.*`、路由文件、服务启动文件
 4. 配置：构建（vite、webpack、tsconfig）、lint 和格式化（eslint、prettier、ruff）、测试（vitest、jest、pytest）、CI（`.github/workflows` 等）、环境文件。环境文件只记文件名，不读密钥
 5. 抽样代码：每类最多 1 个，总共不超过 8 个。比如一个页面或接口、一个 store 或 service、一个组件或模型、一个测试、一个工具函数。目的是提炼项目里真实的命名和写法
@@ -64,9 +74,11 @@ docs/agents/
 ├── commands.md               命令：安装、开发、构建、测试、lint、发布
 ├── progress.md               当前任务、基线、待办、交接
 └── design-artifacts.md       可选：OpenDesign 设计稿约定，项目用 OpenDesign 时才建
-<模块目录>/AGENTS.md           可选：大模块自己的规则，50-150 行
+<模块目录>/AGENTS.md           可选：仅当该模块有 >30 行独有规则且用户同意，50-150 行
 ```
 
+- 以上全部相对工作路径。多仓聚合工作区只生成工作路径根下的一套文档，不在每个子仓库各生成一套
+- 模块规则优先写进根 `docs/agents/architecture.md` 的对应章节；确实需要就近读取时才在子仓库根放 `AGENTS.md`，并先征得用户同意
 - 架构决策写进 `docs/adr/`，由 Addy 的 `documentation-and-adrs` 维护。init 时不主动创建；读到已有的，在 `project.md` 里链接过去
 - 规格与任务计划遵循 Addy 官方技能默认路径，init 时不主动创建 `.scratch/<feature>/` 或 `GLOSSARY.md`
 - 某篇专题不到 20 行，就并进入口或相邻的专题，不要硬拆
@@ -88,7 +100,7 @@ docs/agents/
 6. **文档索引**：每篇专题一行（含 `CONSTRAINTS.md`），写路径、内容、**何时必读**
 7. **工作流入口**：模板里的精简入口原样写入（汇总 `using-agent-skills`、Addy 6 阶段核心命令/技能以及 pstack / Matt 补位技能）。代码规范只写在 `AGENTS.md`、`CONSTRAINTS.md` 和 `docs/agents/conventions.md` 里，不额外重复维护同类规范文件。`dependencies.txt` 增删技能时，同步改这一节
 
-   设计稿：读代码时没看到 OpenDesign（`.scratch/design/`、`scripts/od-prototype.sh`）的，在第 2 节的提问里问一句用不用。用就按 `assets/templates/design-artifacts.md` 生成 `docs/agents/design-artifacts.md`，把 `<workspace>` 换成项目目录 basename；同时把 `assets/templates/od-prototype.sh` 复制到 `scripts/od-prototype.sh` 并 `chmod +x`（已有同名文件先问，不覆盖），再建 `.scratch/design/` 骨架（根 `index.html` 卡片墙、根 `README.md`、每个已有原型一个 `<feature>/` 目录），按文档里的「创建与导入」导入一次并把 project id 回填 README。不用就不生成，删掉文档索引里 `design-artifacts.md` 那一行和工作流入口里的设计探索行，不指向不存在的文件
+   设计稿：读代码时没看到 OpenDesign（`.scratch/design/`、`scripts/od-prototype.sh`）的，在第 2 节的提问里问一句用不用。用就按 `assets/templates/design-artifacts.md` 生成 `docs/agents/design-artifacts.md`，把 `<workspace>` 换成工作路径 basename；同时把 `assets/templates/od-prototype.sh` 复制到 `scripts/od-prototype.sh` 并 `chmod +x`（已有同名文件先问，不覆盖），再建 `.scratch/design/` 骨架（根 `index.html` 卡片墙、根 `README.md`、每个已有原型一个 `<feature>/` 目录），按文档里的「创建与导入」导入一次并把 project id 回填 README。不用就不生成，删掉文档索引里 `design-artifacts.md` 那一行和工作流入口里的设计探索行，不指向不存在的文件
 8. **底部重申**：把最关键的 2-3 条硬约束再写一遍，防止埋在中间被忽略
 
 不放进入口：超过 10 行的代码块、工具手册、历史事故经过、只有某个模块才用的规则。
@@ -124,9 +136,9 @@ docs/agents/
 
 init 的最后一步，不再单独问要不要做。原因：`CONSTRAINTS.md` 是 `addyosmani/agent-skills` 质量门禁的核心契约，与 `AGENTS.md` 中的行为/架构硬约束分层互补。
 
-1. 先检查：项目根目录已有 `CONSTRAINTS.md`，说明已配置，跳过本节并告诉我一声即可
-2. 仅按 `SKILL.md` 第 2 节的项目级路径查找 `constraint-driven-development/SKILL.md`（不回退读全局目录）。找不到就说明未做项目级安装，问我要不要在项目根目录运行 `scripts/install.sh`，装完再继续
-3. 读完它的 `SKILL.md`，按它的流程引导我确认测试、覆盖率、lint、类型检查、禁止压制（如 `@ts-ignore` / `eslint-disable`）等可量化质量底线，并生成根目录 `CONSTRAINTS.md`
+1. 先检查：工作路径下已有 `CONSTRAINTS.md`，说明已配置，跳过本节并告诉我一声即可
+2. 仅按 `SKILL.md` 第 2 节的项目级路径查找 `constraint-driven-development/SKILL.md`（不回退读全局目录）。找不到就说明未做项目级安装，问我要不要在工作路径运行 `scripts/install.sh`，装完再继续
+3. 读完它的 `SKILL.md`，按它的流程引导我确认测试、覆盖率、lint、类型检查、禁止压制（如 `@ts-ignore` / `eslint-disable`）等可量化质量底线，并在工作路径根下生成 `CONSTRAINTS.md`
 4. 确认 `AGENTS.md` 的文档索引里已包含 `CONSTRAINTS.md` 的引用（何时必读：每次改代码、跑验证与提交前）
 5. 结束后重新 `wc -l AGENTS.md`，确认入口仍不超过 200 行；超了提示 `split`
 

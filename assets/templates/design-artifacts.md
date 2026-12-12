@@ -1,6 +1,6 @@
 # 设计工件：OpenDesign
 
-<!-- 何时读：用户明确要求设计探索或原型设计时。init 时项目用 OpenDesign 才生成；把 <workspace> 换成项目目录 basename（如 iot-ai）。 -->
+<!-- 何时读：用户明确要求设计探索或原型设计时。init 时项目用 OpenDesign 才生成；把 <workspace> 换成工作路径 basename（如 iot-ai）。 -->
 
 所有原型放在一个 OpenDesign 项目里：`.scratch/design/`，按 feature 分子目录。它不是 `spec-driven-development`（快捷：`$spec`）的默认产出。颜色、字体、组件 token 以 `design/DESIGN.md` 为准；项目没有这份规范时，改成自己的 token 来源并删掉这半句。
 
@@ -35,8 +35,8 @@
 
 ## 命名
 
-- `name`：`<workspace>/prototypes`，一个项目目录只保留一个；多 checkout 时加 `-main`、`-wt2` 等后缀。
-- `<workspace>` 是项目目录 basename；目录改名时同步替换，不要改成绝对路径。
+- `name`：`<workspace>/prototypes`，一个工作路径只保留一个；多 checkout 时加 `-main`、`-wt2` 等后缀。
+- `<workspace>` 是工作路径 basename；目录改名时同步替换，不要改成绝对路径。
 - feature 目录名：ASCII slug，与对应规格里的 feature 名称保持一致。
 - 同一 feature 的多个设计方向放同一目录的不同文件或子目录，不再开新项目。
 - 对话：每个 feature 一条（`od conversation new <projectId> --title <feature>`），开场先读该目录的 `CONTEXT.md`。

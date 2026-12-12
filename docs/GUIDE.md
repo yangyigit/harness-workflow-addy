@@ -29,6 +29,7 @@ README 是速查，本文说明本项目基于 `harness-workflow` 改造成 `add
 | **过程工件路径** | 强约定 `.scratch/<feature>/` 与 `GLOSSARY.md` | 遵循 Addy 默认工件路径；`docs/adr/` 交由 `documentation-and-adrs` 维护 | 减少与官方技能默认行为的摩擦 |
 | **`init` 收尾动作** | 自动运行 `setup-matt-pocock-skills` | 若无 `CONSTRAINTS.md`，自动串联 `constraint-driven-development` 引导生成 | 与 Addy 质量契约体系自然衔接 |
 | **多仓适配** | 模板含 `projects/<repo>` 多仓说明 | 移除多仓特化，专注标准单仓（monorepo 仍在概览与模块地图中支持） | 精简 `AGENTS.md` 模板行数 |
+| **产物根** | 以项目 / git 仓库根为准 | 以调用时的工作路径（`$PWD`）为准，多仓聚合目录不下沉到子仓库 | 避免同一套文档被写进每个子仓，计划和规格也能集中审阅 |
 | **保留的自有功能** | 拆分式 `AGENTS.md` + `docs/agents/`、7 条工程原则、`progress.md`、`install.sh`、精简工作流入口、OpenDesign | **全部保留**，并适配 Addy 技能与路径 | 保留原项目最有效的工程化治理外壳 |
 | **默认安装目标** | `codex claude-code`（默认全局，可选 `--project`） | `codex antigravity`（**强制项目级安装**，禁止全局安装） | 贴合当前主力工具链，避免跨项目技能漂移 |
 
@@ -76,9 +77,11 @@ README 是速查，本文说明本项目基于 `harness-workflow` 改造成 `add
 6. **自查与基线验证**：核对行数、硬约束条数、工程原则与「何时必读」；真跑一次验证命令写入 `docs/agents/progress.md`。
 7. **自动串联 `constraint-driven-development`**：若根目录尚无 `CONSTRAINTS.md`，直接加载该官方技能引导生成质量门禁契约，并确认 `AGENTS.md` 已索引引用、总行数未超 200 行。
 
+以上所有生成物都以调用时的工作路径为根。多仓聚合工作区只生成根下的一套 `AGENTS.md` + `docs/agents/`；子仓库只放代码改动，不各自生成一套文档。只有用户明确指定时才写进子仓库。
+
 ## 5. 安装与更新（强制项目级）
 
-**硬性规定：所有 skills 必须项目级安装到目标项目根目录（`.agents/skills/`），禁止全局安装。** 脚本会拒绝 `-g` / `--global` 参数，也禁止在 `harness-workflow-addy` 自身目录内执行，且检测已安装技能时只看当前项目目录、不回退查全局。
+**硬性规定：所有 skills 必须项目级安装到当前工作路径（`.agents/skills/`），禁止全局安装。** 脚本会拒绝 `-g` / `--global` 参数，也禁止在 `harness-workflow-addy` 自身目录内执行，且检测已安装技能时只看当前工作路径、不回退查全局。
 
 ### 5.1 前置条件
 
@@ -88,7 +91,7 @@ README 是速查，本文说明本项目基于 `harness-workflow` 改造成 `add
 
 ### 5.2 项目级安装
 
-在目标项目根目录运行：
+在工作路径运行：
 
 ```bash
 cd /path/to/your-project
@@ -96,7 +99,7 @@ cd /path/to/your-project
 /path/to/harness-workflow-addy/scripts/install.sh
 ```
 
-技能会安装到目标项目的 `.agents/skills/`，并生成 `skills-lock.json`（默认包含 10 个开发周期快捷别名 skill：`spec`、`plan`、`build`、`test`、`constraints`、`review`、`webperf`、`a11y`、`code-simplify`、`ship`；如不需要可加 `--no-aliases`）。默认目标工具为 `codex antigravity`，如需同时装给 Claude Code 或 Cursor：
+技能会安装到当前工作路径的 `.agents/skills/`，并生成 `skills-lock.json`（默认包含 10 个开发周期快捷别名 skill：`spec`、`plan`、`build`、`test`、`constraints`、`review`、`webperf`、`a11y`、`code-simplify`、`ship`；如不需要可加 `--no-aliases`）。默认目标工具为 `codex antigravity`，如需同时装给 Claude Code 或 Cursor：
 
 ```bash
 cd /path/to/your-project
@@ -106,11 +109,11 @@ SKILL_AGENTS="codex antigravity claude-code cursor" /path/to/harness-workflow-ad
 ### 5.3 更新与卸载
 
 ```bash
-# 在项目根目录更新
+# 在工作路径更新
 cd /path/to/your-project
 /path/to/harness-workflow-addy/scripts/install.sh --update
 
-# 在项目根目录卸载本 skill
+# 在工作路径卸载本 skill
 npx skills remove harness-workflow-addy
 ```
 
@@ -139,7 +142,7 @@ Addy 原仓库的 10 个 `/` 斜杠命令属于 **Claude Code 插件专属**（`
 
 ## 7. 常见问题
 
-**agent 提示某个官方技能未安装**：在目标项目根目录运行 `/path/to/harness-workflow-addy/scripts/install.sh`，项目内已装的会自动跳过，只补缺（即使全局装过也需在项目内补装）。
+**agent 提示某个官方技能未安装**：在工作路径运行 `/path/to/harness-workflow-addy/scripts/install.sh`，工作路径内已装的会自动跳过，只补缺（即使全局装过也需在工作路径内补装）。
 
 **安装脚本最后报「这些技能没装上」**：通常是上游重命名或删减了某个技能。核对 `addyosmani/agent-skills`、`backnotprop/pstack` 或 `mattpocock/skills` 的 `skills/` 目录后，同步更新 `dependencies.txt` 和 `assets/templates/AGENTS.md`。
 
