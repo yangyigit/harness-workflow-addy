@@ -26,7 +26,7 @@ README 是速查，本文说明本项目基于 `harness-workflow` 改造成 `add
 | **运行时总路由** | 自带 `signals.md` + `playbooks.md`（定规模 + 剧本 + 编号提示） | 交给 Addy 官方 `using-agent-skills`，本 skill 不做二次路由 | 避免双层路由冲突和上下文冗余 |
 | **外部依赖** | `mattpocock/skills`（21 个）+ `pstack`（7 个） | `addyosmani/agent-skills` 全量（26 个）+ `pstack` 4 个补位 + `mattpocock/skills` 2 个架构补位（`codebase-design`、`improve-codebase-architecture`） | 移除冲突的 `interrogate` 与 Matt 流程技能，只保留 Addy 未覆盖的真实补位 |
 | **硬约束真源** | 全部收敛在 `AGENTS.md` + `docs/agents/conventions.md` | 分层互补：`AGENTS.md` 管行为与架构硬约束（≤15 条），`CONSTRAINTS.md` 管可量化质量门禁契约 | 兼容 Addy 的 `constraint-driven-development` 同时保持入口精简 |
-| **过程工件路径** | 强约定 `.scratch/<feature>/` 与 `GLOSSARY.md` | 遵循 Addy 默认工件路径；`docs/adr/` 交由 `documentation-and-adrs` 维护 | 减少与官方技能默认行为的摩擦 |
+| **过程工件路径** | 强约定 `.scratch/<feature>/` 与 `GLOSSARY.md` | 沿用 Matt 的 per-feature 布局：`.scratch/<feature-slug>/spec.md`、`plan.md`、`todo.md`；`docs/adr/` 交由 `documentation-and-adrs` 维护 | 与既有 Matt 工作流保持同一套文件命名，减少切换成本 |
 | **`init` 收尾动作** | 自动运行 `setup-matt-pocock-skills` | 若无 `CONSTRAINTS.md`，自动串联 `constraint-driven-development` 引导生成 | 与 Addy 质量契约体系自然衔接 |
 | **多仓适配** | 模板含 `projects/<repo>` 多仓说明 | 移除多仓特化，专注标准单仓（monorepo 仍在概览与模块地图中支持） | 精简 `AGENTS.md` 模板行数 |
 | **产物根** | 以项目 / git 仓库根为准 | 以调用时的工作路径（`$PWD`）为准，多仓聚合目录不下沉到子仓库 | 避免同一套文档被写进每个子仓，计划和规格也能集中审阅 |
@@ -70,10 +70,10 @@ README 是速查，本文说明本项目基于 `harness-workflow` 改造成 `add
 对 agent 说「初始化」或「生成 AGENTS.md」时，按 [references/init.md](../references/init.md) 执行：
 
 1. **判断新老项目**：已有任意 agent 规则文件（`AGENTS.md`、`CLAUDE.md`、`.cursorrules` 等）、业务源码超过 ~20 个或 git 提交超过 ~10 次，即判为老项目。
-2. **只读代码收集事实**：依次读清单文件、顶层目录、入口、构建/lint/测试/CI 配置、最多 8 个抽样源码文件、已有规则与 `CONSTRAINTS.md` / `docs/adr/`。
+2. **只读代码收集事实**：依次读清单文件、顶层目录、入口、构建/lint/测试/CI 配置、生成器输出、最多 8 个抽样源码文件、已有规则与 `CONSTRAINTS.md` / `docs/adr/`。
 3. **只问代码里读不出来的**（一次最多 5 个），包括是否启用 OpenDesign 原型设计。
 4. **拆不拆**：新项目直接拆；老项目先给预估行数再三选一（拆分 / 不拆 / 只补缺），不删除已有 `CLAUDE.md` 等文件。
-5. **写入文档与可选 OpenDesign 骨架**：生成 `AGENTS.md` 和 `docs/agents/` 专题文档；若启用 OpenDesign，同步生成 `docs/agents/design-artifacts.md`、`scripts/od-prototype.sh` 与 `.scratch/design/`。
+5. **写入文档与可选 OpenDesign 骨架**：生成 `AGENTS.md` 和 `docs/agents/` 专题文档，其中 `generated-files.md` 记录自动生成物与只读目录；规格、计划、任务清单按 `.scratch/<feature-slug>/` 落盘；若启用 OpenDesign，同步生成 `docs/agents/design-artifacts.md`、`scripts/od-prototype.sh` 与 `.scratch/design/`。
 6. **自查与基线验证**：核对行数、硬约束条数、工程原则与「何时必读」；真跑一次验证命令写入 `docs/agents/progress.md`。
 7. **自动串联 `constraint-driven-development`**：若根目录尚无 `CONSTRAINTS.md`，直接加载该官方技能引导生成质量门禁契约，并确认 `AGENTS.md` 已索引引用、总行数未超 200 行。
 

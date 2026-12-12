@@ -38,7 +38,7 @@ SKILL_AGENTS="codex antigravity claude-code" /path/to/harness-workflow-addy/scri
 
 技能生成的所有文件都以**调用时的工作路径**（`$PWD`）为根，不跟随嵌套 git 仓库：
 
-- `AGENTS.md`、`CONSTRAINTS.md`、`docs/agents/`、`docs/adr/`、`tasks/`、`spec/`、`SPEC*.md`、`.scratch/design/` 都放在工作路径下
+- `AGENTS.md`、`CONSTRAINTS.md`、`docs/agents/`、`docs/adr/`、`.scratch/<feature-slug>/`、`.scratch/design/` 都放在工作路径下
 - 工作路径是多仓聚合目录时，只生成一套文档；不会在每个子仓库里各生成 `AGENTS.md` 或 `docs/agents/`
 - 子仓库只放代码改动；需要进入子仓库读代码或跑命令时，做完回到工作路径继续写文档
 - 只有用户明确要求写进某个子仓库时，产物才会写进去
@@ -111,11 +111,11 @@ Addy 原仓库的 10 个 `/` 斜杠命令属于 Claude Code 插件专属（`.cla
 
 | 文件 | 谁写 |
 |---|---|
-| `AGENTS.md`、`docs/agents/{project,architecture,stack,conventions,commands,progress}.md` | 本 skill |
+| `AGENTS.md`、`docs/agents/{project,architecture,stack,conventions,commands,generated-files,progress}.md` | 本 skill |
 | `CONSTRAINTS.md` | `constraint-driven-development`（`init` 自动串联） |
 | `docs/agents/design-artifacts.md`、`scripts/od-prototype.sh`、`.scratch/design/`（项目用 OpenDesign 时才有） | 本 skill |
 | `docs/adr/` | `documentation-and-adrs` |
-| 规格与计划文档（如 `SPEC.md` 等） | `spec-driven-development`、`planning-and-task-breakdown` |
+| `.scratch/<feature-slug>/spec.md`、`plan.md`、`todo.md`（可选 `issues/NN-<slug>.md`） | `spec-driven-development`、`planning-and-task-breakdown` |
 
 ## 目录结构
 
